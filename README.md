@@ -1,240 +1,155 @@
 # Computer-Graphics-Software-Renderer
-
 Introduction
 
-This repository contains two graphics projects developed for exploring real-time rasterization and offline ray tracing techniques:
+This repository contains two custom0built grpahics projects. A software rasterizer and a CPU-based ray tracer. Both systems are written from scratch using SDL, OpenGL, and supporting libraries such as glm for math.
+The goal of this repository is to demonstrate a complete rendering pipeline from rasterization to full ray tracing while showcasing lighting, models, material handling, shadow techniques, and real time scene interaction.
 
-Software Renderer – A CPU-based rasterizer capable of loading models, processing vertex and fragment data, applying shading, and performing post-processing effects.
-
-Ray Tracer – A physically inspired CPU ray tracer supporting materials, reflections, refractions, shadows, anti-aliasing, and scene composition.
-
-Together, these projects serve as a learning platform for 3D rendering pipelines, shading models, and low-level graphics techniques without relying on GPU APIs like OpenGL or DirectX.
-
+---
 Features
 Software Renderer
 
-Full CPU rasterization pipeline (vertex → triangle setup → fragment processing)
+Custom rasterization pipeline (vertex -> triangle -> fragment).
 
-Perspective-correct interpolation
+Shader-like system supporting:
 
-Backface culling and frustum clipping
-
-Depth buffering
-
-Shading Models
-
-Flat shading
+Vertex shading
 
 Gouraud shading
 
 Phong shading
 
-Texture sampling (nearest + bilinear)
+Perspective-correct texture mapping.
 
-Model loading (OBJ)
+Material system with diffuse/specular properties.
 
-Post-processing Effects
+Post-processing effects such as:
 
 Grayscale
 
-Invert
+Inversion
 
-Sharpen
+Sharpen/Blur (kernel convolution)
 
-Blur
+Support for importing OBJ models.
 
-Edge detection
-
-Configurable camera system
+Interactive 3D scene navigation.
 
 Ray Tracer
 
-Recursive ray tracing (reflection, refraction)
+Recursive ray tracing pipeline.
 
-Soft shadows (optional, depending on your build)
+Multiple material types:
 
-Material system with:
+Diffuse (Lambertian)
 
-Lambertian diffuse
+Metallic (with fuzziness)
 
-Metal/reflective surfaces
+Dielectric/Glass (refraction)
 
-Dielectric/glass materials
+Anti-aliasing through stochastic sampling.
 
-Emissive surfaces
+Support for shadows, reflections, and global illumination basics.
 
-Anti-aliasing (multi-sample per pixel)
+Configurable per-frame sample count.
 
-Depth of field (if included)
-
-Transform support per object
-
-Pluggable shapes (Sphere, Plane, etc.)
-
+CPU accelerated but optimized through multithreading (if applicable).
+---
 Installation
-Dependencies
+Requirements
 
-Make sure the following libraries are installed or included in the repository:
+Visual Studio 2022 (or newer)
 
-Dependency	Used In	Notes
-SDL3	Both	Handles window creation + keyboard/mouse input
-glm	Both	Math library (vectors, matrices, transforms)
-C++20 compiler	Both	Required for modern features
-Visual Studio 2022	Recommended IDE	Ensures smooth Windows builds
-Building the Project (Visual Studio)
+C++20 (or C++17 if your project targets it)
+
+SDL3 or SDL2 (depending on your build setup)
+
+glm
+
+CMake (optional if not using Visual Studio project files)
+
+Steps
 
 Clone the repository
 
-git clone https://github.com/YourRepo/SoftwareRenderer-RayTracer.git
-cd SoftwareRenderer-RayTracer
+git clone https://github.com/NoelMartinson/Computer-Graphics-Software-Renderer.git
 
-
-Open the solution
-
-Locate Renderer.sln or the project solution file.
-
-Open it in Visual Studio 2022.
 
 Install dependencies
 
-Ensure SDL3 and glm folders are included in your project or available via vcpkg:
+Download and install SDL development libraries.
 
-vcpkg install sdl3 glm
+Ensure glm is available in your include path.
 
+Open the solution
 
-In Visual Studio, add the include/library directories in:
+Open the .sln file in Visual Studio.
 
-Project → Properties → C/C++ → Additional Include Directories
-Project → Properties → Linker → Additional Library Directories
+Set the Startup Project
 
+Choose either the SoftwareRenderer or RayTracer project.
 
-Build
+Build & Run
 
-Select Debug or Release
-
-Click Build → Build Solution
-
-Usage
-Running the Software Renderer
-
-From Visual Studio:
-
-Set SoftwareRenderer as your startup project.
-
-Press F5.
-
-From command line (optional if you export an EXE):
-
-SoftwareRenderer.exe <optional_model_path>
-
-Running the Ray Tracer
-
-From Visual Studio:
-
-Set RayTracer as the startup project.
-
-Press F5.
-
-From command line:
-
-RayTracer.exe <output.png> <samples-per-pixel>
-
-
-Examples:
-
-RayTracer.exe scene.png 64
-
+Press F5 to compile and launch.
+---
 Technical Details
-Shader Support (Software Renderer)
+Shader Support in the Software Renderer
 
-The software renderer includes a simplified shader pipeline that mimics GPU-style vertex and fragment shaders:
+Vertex shader performs model-view-projection transformations.
 
-Vertex Shader Capabilities
+Fragment shader computes final color per pixel.
 
-Model–View–Projection transformations
+Shading Pipeline:
 
-Normal transformation
+Gouraud shading: lighting computed per vertex then interpolated.
 
-Texture coordinate output
-
-Fragment Shader Capabilities
-
-Phong lighting
-
-Texturing
-
-Per-pixel material operations
-
-Post-processing applied after frame render (screen-space)
+Phong shading: normals interpolated, lighting computed per pixel.
 
 Lighting Techniques
-Gouraud Shading
 
-Per-vertex lighting calculations
+Ambient + Diffuse + Specular components.
 
-Smooth shading via interpolation
+Blinn–Phong and Phong specular models supported.
 
-Efficient, but less accurate for sharp highlights
+Multiple light sources possible depending on scene configuration.
 
-Phong Shading
+Ray Tracer Material System
 
-Interpolates normals per pixel
+Lambertian materials scatter rays with cosine-weighted randomness.
 
-Computes diffuse + specular lighting per fragment
+Metal materials reflect incoming rays with adjustable roughness.
 
-More expensive but more visually realistic
+Dielectric materials support refraction using Snell's Law + Schlick’s approximation.
 
-Ray Tracer Material Types
-
-Lambertian
-Classic diffuse surface with light scattering.
-
-Metal
-Reflective surfaces with adjustable “fuzziness.”
-
-Dielectric (Glass)
-Uses Snell’s Law + Schlick approximation for reflection/refraction blends.
-
-Emissive
-Allows objects to act as light sources.
+Supports recursive depth limiting to prevent infinite bounces.
 
 Anti-Aliasing
 
-Multi-sample per pixel
+Pixel color is computed from multiple rays jittered within the pixel.
 
-Samples jittered within pixel boundaries
+Final color is averaged, reducing jagged edges and noise.
 
-Reduces jagged edges and noise via averaging
+Optional progressive sampling for real-time accumulation.
+---
+Visual Showcase: 
 
-Visual Showcase
+<img width="277" height="278" alt="image" src="https://github.com/user-attachments/assets/ac008add-6779-46d0-b4b0-36122415312f" />
+Fully rendered cartoon cow with shadow and lighting
 
-(Add your images here — I’ll format them as Markdown for you once you provide them. Example placeholders below.)
+<img width="505" height="440" alt="image" src="https://github.com/user-attachments/assets/e6255d36-410d-44dc-8dad-195eb731eb19" />
+Shadow casting, emmissive and normal mapping.
 
-Software Renderer – Gouraud Shading
-
-Software Renderer – Phong Shading
-
-Post-Processing Effects
-
-Ray Tracer – Materials & AA
-
+---
 Attribution
 
-This project uses the following third-party libraries:
+This project uses:
 
-SDL3 – Simple DirectMedia Layer
+SDL for window creation and framebuffer display
 
-glm – OpenGL Mathematics library
+glm for vector/matrix math
 
-tinyobjloader (if used) – For OBJ loading
-
-Any models or textures should also be credited here.
-
-If any external guides or tutorials inspired parts of the project, credit them as well.
-
+---
 Conclusion
 
-Thank you for checking out this repository!
-
-Both the software renderer and the ray tracer are great starting points for anyone wanting to understand how modern rendering pipelines work under the hood.
-Feedback, suggestions, and pull requests are highly encouraged—feel free to explore, break things, and improve the engine!
+This repository serves as a deep dive into how 3D rendering works under the hood, from triangle rasterization to full ray tracing.
+Feel free to explore the codebase, submit issues, and open pull requests for improvements or new features.
